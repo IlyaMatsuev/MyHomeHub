@@ -34,7 +34,6 @@ import { ZigbeeService } from 'zigbee/zigbee.service';
 import { PairableDevice } from 'zigbee/interfaces';
 import { ZigbeePairableDevices } from 'zigbee/store';
 import { PaginationResponseDto } from 'common/dto';
-import { MAX_PAGE_SIZE } from 'common/common.constants';
 import { FieldValidationException } from 'common/exceptions';
 
 @Injectable()
@@ -92,21 +91,8 @@ export class DevicesService {
         return options.toResponse(items, total);
     }
 
-    async getAllDevices(filter: DeviceFilter = {}): Promise<PaginationResponseDto<Device>> {
-        const firstPage = await this.getDevices(filter, new GetDevicesDto({ pageSize: MAX_PAGE_SIZE }));
-        const allDevices: Array<Device> = [...firstPage.items];
-
-        if (firstPage.totalPages > 1) {
-            const remainingPages = Array.from({ length: firstPage.totalPages - 1 }, (_, i) => i + 2);
-            const pagePromises = remainingPages.map(pageNum => {
-                return this.getDevices(filter, new GetDevicesDto({ page: pageNum, pageSize: MAX_PAGE_SIZE }));
-            });
-            for (const page of await Promise.all(pagePromises)) {
-                allDevices.push(...page.items);
-            }
-        }
-
-        return new PaginationResponseDto(allDevices, 1, allDevices.length, allDevices.length);
+    getAllDevices(filter: DeviceFilter = {}): Promise<PaginationResponseDto<Device>> {
+        return this.getDevices(filter, new GetDevicesDto({ all: true }));
     }
 
     getDeviceByExternalId(externalId: string, options: GetDeviceOptions = { strict: true }): Promise<Device> {

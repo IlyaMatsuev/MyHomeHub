@@ -414,48 +414,45 @@ describe('DevicesService', () => {
     });
 
     describe('getAllDevices', () => {
-        const mockGetDevicesPage = (items: Array<Partial<Device>>, totalItems: number) => {
-            mockDeviceModel.find.mockReturnValueOnce({
-                skip: jest.fn().mockReturnValue({
-                    limit: jest.fn().mockReturnValue({
-                        lean: jest.fn().mockResolvedValue(items),
-                    }),
-                }),
-            });
-            mockDeviceModel.countDocuments.mockResolvedValueOnce(totalItems);
+        let skip: jest.Mock;
+        let limit: jest.Mock;
+
+        const mockAllDevices = (items: Array<Partial<Device>>) => {
+            skip = jest.fn();
+            limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ lean: jest.fn().mockResolvedValue(items) });
+            mockDeviceModel.find.mockReturnValueOnce({ skip });
+            mockDeviceModel.countDocuments.mockResolvedValueOnce(items.length);
         };
 
-        it('should return all devices in a single page when they fit into MAX_PAGE_SIZE', async () => {
-            const devices = [mockDevice, { ...mockDevice, externalId: 'device-2' }];
-            mockGetDevicesPage(devices, 2);
+        it('should fetch all devices with a single unlimited query', async () => {
+            const devices = Array.from({ length: 52 }, (_, i) => ({ ...mockDevice, externalId: `device-${i + 1}` }));
+            mockAllDevices(devices);
 
             const result = await service.getAllDevices();
 
-            expect(result.items).toEqual(devices);
-            expect(result.totalItems).toBe(2);
             expect(mockDeviceModel.find).toHaveBeenCalledTimes(1);
             expect(mockDeviceModel.find).toHaveBeenCalledWith({});
+            expect(skip).toHaveBeenCalledWith(0);
+            expect(limit).toHaveBeenCalledWith(0);
+            expect(result.items).toEqual(devices);
         });
 
-        it('should aggregate devices across pages when totalPages > 1', async () => {
-            const firstPage = Array.from({ length: 50 }, (_, i) => ({ ...mockDevice, externalId: `device-${i + 1}` }));
-            const secondPage = [
-                { ...mockDevice, externalId: 'device-51' },
-                { ...mockDevice, externalId: 'device-52' },
-            ];
-            mockGetDevicesPage(firstPage, 52);
-            mockGetDevicesPage(secondPage, 52);
+        it('should wrap all devices into a single page sized to their amount', async () => {
+            const devices = [mockDevice, { ...mockDevice, externalId: 'device-2' }];
+            mockAllDevices(devices);
 
             const result = await service.getAllDevices();
 
-            expect(result.items).toHaveLength(52);
-            expect(result.items[0].externalId).toBe('device-1');
-            expect(result.items[51].externalId).toBe('device-52');
-            expect(mockDeviceModel.find).toHaveBeenCalledTimes(2);
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(2);
+            expect(result.totalItems).toBe(2);
+            expect(result.totalPages).toBe(1);
         });
 
-        it('should pass the provided filter to every paginated query', async () => {
-            mockGetDevicesPage([mockDevice], 1);
+        it('should pass the provided filter to the query', async () => {
+            mockAllDevices([mockDevice]);
 
             await service.getAllDevices({ room: Room.LivingRoom });
 
@@ -464,7 +461,7 @@ describe('DevicesService', () => {
         });
 
         it('should return an empty page when no devices match the filter', async () => {
-            mockGetDevicesPage([], 0);
+            mockAllDevices([]);
 
             const result = await service.getAllDevices({ room: Room.LivingRoom });
 
