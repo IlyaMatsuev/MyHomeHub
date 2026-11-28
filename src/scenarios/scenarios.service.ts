@@ -44,11 +44,11 @@ export class ScenariosService implements OnModuleInit {
             conditions['actions.externalId'] = { $in: deviceExternalIds };
         }
         const [scenarios, total] = await Promise.all([
-            this.scenarioModel.find(conditions).skip(options.skipRecords).limit(options.pageSize).lean(),
+            this.scenarioModel.find(conditions).skip(options.skipRecords).limit(options.limitRecords).lean(),
             this.scenarioModel.countDocuments(conditions),
         ]);
 
-        return new PaginationResponseDto(scenarios, options.page, options.pageSize, total);
+        return options.toResponse(scenarios, total);
     }
 
     getScenariosWithAdjustableTime(): Promise<Array<Scenario>> {

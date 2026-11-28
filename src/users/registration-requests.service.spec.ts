@@ -3,6 +3,7 @@ import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { FieldConflictException, FieldValidationException } from 'common/exceptions';
 import { RegistrationRequestsService } from './registration-requests.service';
 import { RegistrationRequestStatus, RegistrationRequest, UserRole } from 'users/interfaces';
+import { GetRegistrationRequestsDto } from 'users/dto';
 import {
     DEFAULT_USER_ROLE,
     REGISTRATION_REQUEST_MODEL_PROVIDER_NAME,
@@ -80,10 +81,51 @@ describe('RegistrationRequestsService', () => {
                 exec: jest.fn().mockResolvedValue(2),
             });
 
-            const result = await service.getRequests({ page: 1, pageSize: 10, skipRecords: 0 });
+            const result = await service.getRequests(new GetRegistrationRequestsDto({ page: 1, pageSize: 10 }));
 
             expect(result.items).toHaveLength(2);
             expect(result.totalItems).toBe(2);
+        });
+
+        it('should fetch the requested page', async () => {
+            const skip = jest.fn();
+            const limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ sort: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }) });
+            mockRegistrationRequestModel.find.mockReturnValue({ skip });
+            mockRegistrationRequestModel.countDocuments.mockReturnValue({
+                exec: jest.fn().mockResolvedValue(25),
+            });
+
+            const result = await service.getRequests(new GetRegistrationRequestsDto({ page: 3, pageSize: 10 }));
+
+            expect(skip).toHaveBeenCalledWith(20);
+            expect(limit).toHaveBeenCalledWith(10);
+            expect(result.page).toBe(3);
+            expect(result.pageSize).toBe(10);
+            expect(result.totalPages).toBe(3);
+        });
+
+        it('should return all requests as a single page when all records are requested', async () => {
+            const mockRequests = [createMockRequest(), createMockRequest({ requesterEmail: 'test2@example.com' })];
+            const skip = jest.fn();
+            const limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ sort: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue(mockRequests) }) });
+            mockRegistrationRequestModel.find.mockReturnValue({ skip });
+            mockRegistrationRequestModel.countDocuments.mockReturnValue({
+                exec: jest.fn().mockResolvedValue(2),
+            });
+
+            const result = await service.getRequests(new GetRegistrationRequestsDto({ all: true }));
+
+            expect(skip).toHaveBeenCalledWith(0);
+            expect(limit).toHaveBeenCalledWith(0);
+            expect(result.items).toHaveLength(2);
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(2);
+            expect(result.totalItems).toBe(2);
+            expect(result.totalPages).toBe(1);
         });
 
         it('should filter by status when provided', async () => {
@@ -101,7 +143,10 @@ describe('RegistrationRequestsService', () => {
                 exec: jest.fn().mockResolvedValue(1),
             });
 
-            await service.getRequests({ page: 1, pageSize: 10, skipRecords: 0, status: RegistrationRequestStatus.Pending });
+            const query = new GetRegistrationRequestsDto({ page: 1, pageSize: 10 });
+            query.status = RegistrationRequestStatus.Pending;
+
+            await service.getRequests(query);
 
             expect(mockRegistrationRequestModel.find).toHaveBeenCalledWith({ status: RegistrationRequestStatus.Pending });
         });

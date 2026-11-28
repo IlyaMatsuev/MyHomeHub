@@ -84,12 +84,12 @@ export class DevicesService {
         }
 
         const [devices, total] = await Promise.all([
-            this.deviceModel.find(conditions).skip(options.skipRecords).limit(options.pageSize).lean(),
+            this.deviceModel.find(conditions).skip(options.skipRecords).limit(options.limitRecords).lean(),
             this.deviceModel.countDocuments(conditions),
         ]);
         const items = options.includeConfig ? await this.attachDeviceConfigs(devices) : devices;
 
-        return new PaginationResponseDto(items, options.page, options.pageSize, total);
+        return options.toResponse(items, total);
     }
 
     async getAllDevices(filter: DeviceFilter = {}): Promise<PaginationResponseDto<Device>> {
@@ -226,7 +226,7 @@ export class DevicesService {
         const cachedZigbeeDevices = ZigbeePairableDevices.getAll();
 
         if (!cachedZigbeeDevices.length) {
-            return new PaginationResponseDto([], options.page, options.pageSize, 0);
+            return options.toResponse([], 0);
         }
 
         const zigbeeDeviceIds = cachedZigbeeDevices.map(d => d.zigbeeIeeeAddress);
@@ -237,7 +237,7 @@ export class DevicesService {
 
         const pairableDevices = cachedZigbeeDevices.filter(d => !existingZigbeeDevicesIds.has(d.zigbeeIeeeAddress));
 
-        return new PaginationResponseDto(pairableDevices, options.page, options.pageSize);
+        return options.toResponse(pairableDevices);
     }
 
     private async findDevice(filter: DeviceFilter, options: GetDeviceOptions = { strict: true }): Promise<DeviceResponseDto> {

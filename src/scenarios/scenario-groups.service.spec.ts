@@ -114,6 +114,26 @@ describe('ScenarioGroupsService', () => {
                 name: { $regex: 'test', $options: 'i' },
             });
         });
+
+        it('should return all matching groups as a single page when all records are requested', async () => {
+            const groups = Array.from({ length: 7 }, (_, i) => ({ ...mockGroup, name: `group_${i + 1}` }));
+            const skip = jest.fn();
+            const limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ lean: jest.fn().mockResolvedValue(groups) });
+            mockScenarioGroupModel.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ skip }) });
+            (mockScenarioGroupModel as unknown as { countDocuments: jest.Mock }).countDocuments = jest.fn().mockResolvedValue(7);
+
+            const result = await service.getGroups(new GetScenarioGroupsDto({ all: true }));
+
+            expect(skip).toHaveBeenCalledWith(0);
+            expect(limit).toHaveBeenCalledWith(0);
+            expect(result.items).toEqual(groups);
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(7);
+            expect(result.totalItems).toBe(7);
+            expect(result.totalPages).toBe(1);
+        });
     });
 
     describe('getGroupByName', () => {

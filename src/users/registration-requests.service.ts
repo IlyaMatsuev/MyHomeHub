@@ -30,14 +30,12 @@ export class RegistrationRequestsService {
         }
 
         const [requests, totalItems] = await Promise.all([
-            this.registrationRequestModel.find(filter).skip(query.skipRecords).limit(query.pageSize).sort({ createdAt: -1 }).exec(),
+            this.registrationRequestModel.find(filter).skip(query.skipRecords).limit(query.limitRecords).sort({ createdAt: -1 }).exec(),
             this.registrationRequestModel.countDocuments(filter).exec(),
         ]);
 
-        return new PaginationResponseDto(
+        return query.toResponse(
             requests.map(r => new RegistrationRequestResponseDto(r)),
-            query.page,
-            query.pageSize,
             totalItems,
         );
     }
