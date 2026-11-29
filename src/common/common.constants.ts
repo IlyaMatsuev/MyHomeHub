@@ -5,9 +5,6 @@ export const MIN_PAGE_SIZE = 1;
 export const MAX_PAGE_SIZE = 50;
 export const MIN_PAGE = 1;
 export const DEFAULT_PAGE_SIZE = 5;
-/**
- * The `limit()` passed to MongoDB queries when all the records are requested, `0` is treated as no limit
- */
 export const NO_RECORDS_LIMIT = 0;
 
 export const EXTERNAL_ID_UUID_VERSION = '4';

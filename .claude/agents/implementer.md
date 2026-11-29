@@ -42,6 +42,7 @@ This is a **NestJS-based server** using:
 - Define interfaces in `interfaces/` folder
 - Use `Array<T>` not `T[]` (enforced by eslint)
 - Avoid `any` - use proper types or `unknown`
+- Type a parameter that names a property of a class as `Extract<keyof T, string>` with an explicit generic (e.g. `@ConflictsWith<PaginationDto>('all')`), never a plain `string` - a typo or a renamed field then fails to compile instead of silently never matching (a `string` key on `ConflictsWith` was rejected in review of PR #63)
 
 ## NestJS Patterns
 

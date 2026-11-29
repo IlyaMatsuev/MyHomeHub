@@ -13,7 +13,7 @@ export class PaginationDto {
     @IsOptional()
     @IsInt()
     @Min(MIN_PAGE)
-    @ConflictsWith('all')
+    @ConflictsWith<PaginationDto>('all')
     @ApiProperty({
         required: false,
         description: 'The page number. Cannot be combined with `all`',
@@ -26,7 +26,7 @@ export class PaginationDto {
     @IsInt()
     @Min(MIN_PAGE_SIZE)
     @Max(MAX_PAGE_SIZE)
-    @ConflictsWith('all')
+    @ConflictsWith<PaginationDto>('all')
     @ApiProperty({
         required: false,
         description: 'The amount of records displayed per page. Cannot be combined with `all`',
@@ -45,10 +45,6 @@ export class PaginationDto {
     })
     all: boolean;
 
-    /**
-     * `page` and `pageSize` are kept as provided (unset when omitted), so that a conflict with `all` can be told apart
-     * from a default value. Use {@link skipRecords}, {@link limitRecords} and {@link toResponse} instead of reading them.
-     */
     constructor({ page, pageSize, all }: Partial<PaginationDto> = {}) {
         this.page = page;
         this.pageSize = pageSize;

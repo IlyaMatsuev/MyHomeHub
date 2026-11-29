@@ -196,8 +196,6 @@ The monitor is opt-in (`ZIGBEE_MONITOR_ENABLED=true`), like `THROTTLE_ENABLED`, 
 
 List endpoints take a query DTO extending `PaginationDto` (`common/dto`) and return a `PaginationResponseDto`. Besides `page`/`pageSize`, every one of them accepts `all=true` (default `false`) to get all the records matching its filters in one response. The response is still a page: `page` is 1, `pageSize` and `totalItems` are the number of records, and `totalPages` is 1. Sending `page` or `pageSize` together with `all=true` returns a 400 (`ConflictsWith` validator from `common/decorators`). Filters such as `room` or `status` can still be combined with it.
 
-Because of that, a service must **not read `page`/`pageSize` directly**. The DTO leaves them unset when they are omitted, with no defaults, so that an explicit `page=1` can be told apart from the default and rejected next to `all=true`. Query with `.skip(query.skipRecords).limit(query.limitRecords)` (`limitRecords` is `0`, which MongoDB treats as "no limit", when `all` is set) and build the response with `query.toResponse(items, totalItems)`. Leave out `totalItems` to page an in-memory list. To fetch everything internally, pass `new GetDevicesDto({ all: true })` the way `DevicesService.getAllDevices` does, instead of looping over pages of `MAX_PAGE_SIZE`.
-
 ### Path Aliases (tsconfig.json)
 
 ```

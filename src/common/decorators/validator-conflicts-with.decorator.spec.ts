@@ -2,7 +2,7 @@ import { validate } from 'class-validator';
 import { ConflictsWith } from './validator-conflicts-with.decorator';
 
 class TestDto {
-    @ConflictsWith('flag')
+    @ConflictsWith<TestDto>('flag')
     value?: number;
 
     flag?: boolean;
@@ -45,9 +45,19 @@ describe('ConflictsWith', () => {
         expect(errors).toHaveLength(1);
     });
 
+    it('should only accept a property of the given type', () => {
+        class WrongPropertyDto {
+            // @ts-expect-error 'missing' is not a property of WrongPropertyDto
+            @ConflictsWith<WrongPropertyDto>('missing')
+            value?: number;
+        }
+
+        expect(WrongPropertyDto).toBeDefined();
+    });
+
     it('should use a custom message when provided', async () => {
         class CustomMessageDto {
-            @ConflictsWith('flag', { message: 'custom message' })
+            @ConflictsWith<CustomMessageDto>('flag', { message: 'custom message' })
             value = 1;
 
             flag = true;
