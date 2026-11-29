@@ -255,6 +255,63 @@ describe('DevicesService', () => {
             expect(result.totalPages).toBe(3);
         });
 
+        it('should fetch the requested page', async () => {
+            const skip = jest.fn();
+            const limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+            mockDeviceModel.find.mockReturnValue({ skip });
+            mockDeviceModel.countDocuments.mockResolvedValue(25);
+
+            await service.getDevices({}, new GetDevicesDto({ page: 3, pageSize: 10 }));
+
+            expect(skip).toHaveBeenCalledWith(20);
+            expect(limit).toHaveBeenCalledWith(10);
+        });
+
+        it('should return all matching devices as a single page when all records are requested', async () => {
+            const devices = Array.from({ length: 7 }, (_, i) => ({ ...mockDevice, externalId: `device-${i + 1}` }));
+            const skip = jest.fn();
+            const limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ lean: jest.fn().mockResolvedValue(devices) });
+            mockDeviceModel.find.mockReturnValue({ skip });
+            mockDeviceModel.countDocuments.mockResolvedValue(7);
+
+            const options = new GetDevicesDto({ all: true });
+            options.room = Room.LivingRoom;
+
+            const result = await service.getDevices({}, options);
+
+            expect(mockDeviceModel.find).toHaveBeenCalledWith({ room: Room.LivingRoom });
+            expect(skip).toHaveBeenCalledWith(0);
+            expect(limit).toHaveBeenCalledWith(0);
+            expect(result.items).toEqual(devices);
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(7);
+            expect(result.totalItems).toBe(7);
+            expect(result.totalPages).toBe(1);
+        });
+
+        it('should return a single empty page when all records are requested and no devices match', async () => {
+            mockDeviceModel.find.mockReturnValue({
+                skip: jest.fn().mockReturnValue({
+                    limit: jest.fn().mockReturnValue({
+                        lean: jest.fn().mockResolvedValue([]),
+                    }),
+                }),
+            });
+            mockDeviceModel.countDocuments.mockResolvedValue(0);
+
+            const result = await service.getDevices({}, new GetDevicesDto({ all: true }));
+
+            expect(result.items).toEqual([]);
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(0);
+            expect(result.totalItems).toBe(0);
+            expect(result.totalPages).toBe(1);
+        });
+
         it('should use default options when not provided', async () => {
             mockDeviceModel.find.mockReturnValue({
                 skip: jest.fn().mockReturnValue({
@@ -357,48 +414,45 @@ describe('DevicesService', () => {
     });
 
     describe('getAllDevices', () => {
-        const mockGetDevicesPage = (items: Array<Partial<Device>>, totalItems: number) => {
-            mockDeviceModel.find.mockReturnValueOnce({
-                skip: jest.fn().mockReturnValue({
-                    limit: jest.fn().mockReturnValue({
-                        lean: jest.fn().mockResolvedValue(items),
-                    }),
-                }),
-            });
-            mockDeviceModel.countDocuments.mockResolvedValueOnce(totalItems);
+        let skip: jest.Mock;
+        let limit: jest.Mock;
+
+        const mockAllDevices = (items: Array<Partial<Device>>) => {
+            skip = jest.fn();
+            limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ lean: jest.fn().mockResolvedValue(items) });
+            mockDeviceModel.find.mockReturnValueOnce({ skip });
+            mockDeviceModel.countDocuments.mockResolvedValueOnce(items.length);
         };
 
-        it('should return all devices in a single page when they fit into MAX_PAGE_SIZE', async () => {
-            const devices = [mockDevice, { ...mockDevice, externalId: 'device-2' }];
-            mockGetDevicesPage(devices, 2);
+        it('should fetch all devices with a single unlimited query', async () => {
+            const devices = Array.from({ length: 52 }, (_, i) => ({ ...mockDevice, externalId: `device-${i + 1}` }));
+            mockAllDevices(devices);
 
             const result = await service.getAllDevices();
 
-            expect(result.items).toEqual(devices);
-            expect(result.totalItems).toBe(2);
             expect(mockDeviceModel.find).toHaveBeenCalledTimes(1);
             expect(mockDeviceModel.find).toHaveBeenCalledWith({});
+            expect(skip).toHaveBeenCalledWith(0);
+            expect(limit).toHaveBeenCalledWith(0);
+            expect(result.items).toEqual(devices);
         });
 
-        it('should aggregate devices across pages when totalPages > 1', async () => {
-            const firstPage = Array.from({ length: 50 }, (_, i) => ({ ...mockDevice, externalId: `device-${i + 1}` }));
-            const secondPage = [
-                { ...mockDevice, externalId: 'device-51' },
-                { ...mockDevice, externalId: 'device-52' },
-            ];
-            mockGetDevicesPage(firstPage, 52);
-            mockGetDevicesPage(secondPage, 52);
+        it('should wrap all devices into a single page sized to their amount', async () => {
+            const devices = [mockDevice, { ...mockDevice, externalId: 'device-2' }];
+            mockAllDevices(devices);
 
             const result = await service.getAllDevices();
 
-            expect(result.items).toHaveLength(52);
-            expect(result.items[0].externalId).toBe('device-1');
-            expect(result.items[51].externalId).toBe('device-52');
-            expect(mockDeviceModel.find).toHaveBeenCalledTimes(2);
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(2);
+            expect(result.totalItems).toBe(2);
+            expect(result.totalPages).toBe(1);
         });
 
-        it('should pass the provided filter to every paginated query', async () => {
-            mockGetDevicesPage([mockDevice], 1);
+        it('should pass the provided filter to the query', async () => {
+            mockAllDevices([mockDevice]);
 
             await service.getAllDevices({ room: Room.LivingRoom });
 
@@ -407,7 +461,7 @@ describe('DevicesService', () => {
         });
 
         it('should return an empty page when no devices match the filter', async () => {
-            mockGetDevicesPage([], 0);
+            mockAllDevices([]);
 
             const result = await service.getAllDevices({ room: Room.LivingRoom });
 
@@ -1190,6 +1244,38 @@ describe('DevicesService', () => {
             expect(result.page).toBe(2);
             expect(result.pageSize).toBe(10);
             expect(result.totalPages).toBe(3);
+        });
+
+        it('should return all the pairable devices as a single page when all records are requested', async () => {
+            const entries: Array<PairableDevice> = Array.from({ length: 25 }, (_, i) => {
+                const ieee = `0x${i.toString().padStart(3, '0')}`;
+                return { zigbeeIeeeAddress: ieee, zigbeeFriendlyName: `bulb_${i}` };
+            });
+            getAllSpy.mockReturnValue(entries);
+            mockDeviceModel.find.mockReturnValue({
+                lean: jest.fn().mockResolvedValue([{ zigbeeIeeeAddress: '0x000' }]),
+            });
+
+            const result = await service.getPairableDevices(new GetPairableDevicesDto({ all: true }));
+
+            expect(result.items).toHaveLength(24);
+            expect(result.items[0].zigbeeIeeeAddress).toBe('0x001');
+            expect(result.items[23].zigbeeIeeeAddress).toBe('0x024');
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(24);
+            expect(result.totalItems).toBe(24);
+            expect(result.totalPages).toBe(1);
+        });
+
+        it('should return a single empty page when all records are requested and no devices are cached', async () => {
+            getAllSpy.mockReturnValue([]);
+
+            const result = await service.getPairableDevices(new GetPairableDevicesDto({ all: true }));
+
+            expect(result.items).toEqual([]);
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(0);
+            expect(result.totalPages).toBe(1);
         });
     });
 });

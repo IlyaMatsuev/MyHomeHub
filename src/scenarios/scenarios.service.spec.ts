@@ -197,6 +197,47 @@ describe('ScenariosService', () => {
             expect(mockScenarioModel.find).toHaveBeenCalledWith({ active: true });
         });
 
+        it('should fetch the requested page', async () => {
+            const skip = jest.fn();
+            const limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+            mockScenarioModel.find.mockReturnValue({ skip });
+            mockScenarioModel.countDocuments.mockResolvedValue(25);
+
+            const result = await service.getScenarios(new GetScenariosDto({ page: 3, pageSize: 10 }));
+
+            expect(skip).toHaveBeenCalledWith(20);
+            expect(limit).toHaveBeenCalledWith(10);
+            expect(result.page).toBe(3);
+            expect(result.pageSize).toBe(10);
+            expect(result.totalPages).toBe(3);
+        });
+
+        it('should return all matching scenarios as a single page when all records are requested', async () => {
+            const scenarios = Array.from({ length: 7 }, (_, i) => ({ ...mockScenario, externalId: `scenario-${i + 1}` }));
+            const skip = jest.fn();
+            const limit = jest.fn();
+            skip.mockReturnValue({ limit });
+            limit.mockReturnValue({ lean: jest.fn().mockResolvedValue(scenarios) });
+            mockScenarioModel.find.mockReturnValue({ skip });
+            mockScenarioModel.countDocuments.mockResolvedValue(7);
+
+            const options = new GetScenariosDto({ all: true });
+            options.group = 'evening';
+
+            const result = await service.getScenarios(options);
+
+            expect(mockScenarioModel.find).toHaveBeenCalledWith({ active: true, group: 'evening' });
+            expect(skip).toHaveBeenCalledWith(0);
+            expect(limit).toHaveBeenCalledWith(0);
+            expect(result.items).toEqual(scenarios);
+            expect(result.page).toBe(1);
+            expect(result.pageSize).toBe(7);
+            expect(result.totalItems).toBe(7);
+            expect(result.totalPages).toBe(1);
+        });
+
         it('should include inactive scenarios when requested', async () => {
             mockScenarioModel.find.mockReturnValue({
                 skip: jest.fn().mockReturnValue({

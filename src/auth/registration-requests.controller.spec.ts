@@ -3,7 +3,7 @@ import { RegistrationRequestsController } from './registration-requests.controll
 import { RegistrationRequestsService } from 'users/registration-requests.service';
 import { RegistrationRequestStatus, UserRole } from 'users/interfaces';
 import { PaginationResponseDto } from 'common/dto';
-import { RegistrationRequestResponseDto } from 'users/dto';
+import { GetRegistrationRequestsDto, RegistrationRequestResponseDto } from 'users/dto';
 
 describe('RegistrationRequestsController', () => {
     let controller: RegistrationRequestsController;
@@ -142,25 +142,25 @@ describe('RegistrationRequestsController', () => {
             const paginatedResponse = new PaginationResponseDto([mockRequestResponse], 1, 10, 1);
             mockRegistrationRequestsService.getRequests.mockResolvedValue(paginatedResponse);
 
-            const result = await controller.getRequests({ page: 1, pageSize: 10, skipRecords: 0 });
+            const query = new GetRegistrationRequestsDto({ page: 1, pageSize: 10 });
+
+            const result = await controller.getRequests(query);
 
             expect(result.items).toHaveLength(1);
             expect(result.totalItems).toBe(1);
-            expect(mockRegistrationRequestsService.getRequests).toHaveBeenCalledWith({ page: 1, pageSize: 10, skipRecords: 0 });
+            expect(mockRegistrationRequestsService.getRequests).toHaveBeenCalledWith(query);
         });
 
         it('should filter by status when provided', async () => {
             const paginatedResponse = new PaginationResponseDto([mockRequestResponse], 1, 10, 1);
             mockRegistrationRequestsService.getRequests.mockResolvedValue(paginatedResponse);
 
-            await controller.getRequests({ page: 1, pageSize: 10, skipRecords: 0, status: RegistrationRequestStatus.Pending });
+            const query = new GetRegistrationRequestsDto({ page: 1, pageSize: 10 });
+            query.status = RegistrationRequestStatus.Pending;
 
-            expect(mockRegistrationRequestsService.getRequests).toHaveBeenCalledWith({
-                page: 1,
-                pageSize: 10,
-                skipRecords: 0,
-                status: RegistrationRequestStatus.Pending,
-            });
+            await controller.getRequests(query);
+
+            expect(mockRegistrationRequestsService.getRequests).toHaveBeenCalledWith(query);
         });
     });
 });

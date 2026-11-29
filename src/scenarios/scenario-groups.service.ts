@@ -21,11 +21,11 @@ export class ScenarioGroupsService {
             conditions.name = { $regex: options.term, $options: 'i' };
         }
         const [groups, total] = await Promise.all([
-            this.scenarioGroupModel.find(conditions).sort({ name: 1 }).skip(options.skipRecords).limit(options.pageSize).lean(),
+            this.scenarioGroupModel.find(conditions).sort({ name: 1 }).skip(options.skipRecords).limit(options.limitRecords).lean(),
             this.scenarioGroupModel.countDocuments(conditions),
         ]);
 
-        return new PaginationResponseDto(groups, options.page, options.pageSize, total);
+        return options.toResponse(groups, total);
     }
 
     async getGroupByName(name: string, options: { strict: boolean } = { strict: true }): Promise<ScenarioGroup | null> {

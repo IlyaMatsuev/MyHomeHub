@@ -192,6 +192,10 @@ Outgoing bridge requests (permit-join/rename/remove) are only guarded by `Zigbee
 
 The monitor is opt-in (`ZIGBEE_MONITOR_ENABLED=true`), like `THROTTLE_ENABLED`, so a hub that runs without zigbee2mqtt does not log a "no health report" error 30 minutes after every start.
 
+### Pagination
+
+List endpoints take a query DTO extending `PaginationDto` (`common/dto`) and return a `PaginationResponseDto`. Besides `page`/`pageSize`, every one of them accepts `all=true` (default `false`) to get all the records matching its filters in one response. The response is still a page: `page` is 1, `pageSize` and `totalItems` are the number of records, and `totalPages` is 1. Sending `page` or `pageSize` together with `all=true` returns a 400 (`ConflictsWith` validator from `common/decorators`). Filters such as `room` or `status` can still be combined with it.
+
 ### Path Aliases (tsconfig.json)
 
 ```

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MIN_PAGE, MIN_PAGE_SIZE } from 'common/common.constants';
+import { DEFAULT_PAGE_SIZE, MIN_PAGE } from 'common/common.constants';
 
 @ApiSchema({ name: 'Common.PaginationResponse', description: 'Generic paginated response' })
 export class PaginationResponseDto<T> {
@@ -9,7 +9,10 @@ export class PaginationResponseDto<T> {
     @ApiProperty({ description: 'Current page number', minimum: MIN_PAGE, example: MIN_PAGE })
     page: number;
 
-    @ApiProperty({ description: 'Number of items per page', minimum: MIN_PAGE_SIZE, maximum: MAX_PAGE_SIZE, example: DEFAULT_PAGE_SIZE })
+    @ApiProperty({
+        description: 'Number of items per page. When all the items are requested at once, the total number of items',
+        example: DEFAULT_PAGE_SIZE,
+    })
     pageSize: number;
 
     @ApiProperty({ description: 'Total number of pages', example: 10 })
