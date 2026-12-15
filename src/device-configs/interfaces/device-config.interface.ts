@@ -49,6 +49,8 @@ export interface DeviceConfigItem {
     path?: string;
     default?: unknown;
     required?: boolean;
+    // Display-only hint for the clients to show the item on the device preview, the hub itself does not act on it
+    primary?: boolean;
     constraints?: DeviceConfigItemConstraints;
     values?: Array<DeviceConfigItemValue>;
 }
