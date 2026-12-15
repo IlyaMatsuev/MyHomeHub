@@ -102,6 +102,7 @@ export class DeviceConfigsParserService {
             description: item.description,
             path: item.path,
             required: item.required === true ? true : undefined,
+            primary: item.primary === true,
             constraints: this.normalizeConstraints(item, type),
         };
         if (Array.isArray(item.values) && item.values.length) {

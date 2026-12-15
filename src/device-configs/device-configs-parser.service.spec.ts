@@ -94,6 +94,7 @@ remote:
                     path: 'action',
                     type: DeviceConfigItemType.Boolean,
                     description: 'Switch on/off state',
+                    primary: false,
                     values: [
                         { label: 'On', name: 'true', path: 'on_press' },
                         { label: 'Off', name: 'false', path: 'off_press' },
@@ -193,7 +194,9 @@ plug:
 
             const [config] = parser.parseFile('/configs/shelly.yaml', yaml);
 
-            expect(config.controls).toEqual([{ label: 'Brightness', name: 'brightness', type: DeviceConfigItemType.Number }]);
+            expect(config.controls).toEqual([
+                { label: 'Brightness', name: 'brightness', type: DeviceConfigItemType.Number, primary: false },
+            ]);
             expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Skipping config item without required'));
         });
 
@@ -237,10 +240,62 @@ led:
                     name: 'brightness',
                     type: DeviceConfigItemType.Number,
                     required: true,
+                    primary: false,
                     default: 50,
                     constraints: { min: 0, max: 100, integer: true },
                 },
             ]);
+        });
+
+        it('should parse the primary flag of the commands, controls and measurements', () => {
+            const yaml = `
+lock:
+  mqtt:
+    commands:
+      - label: "Unlock"
+        name: "unlock"
+        type: boolean
+        primary: true
+    controls:
+      - label: "On"
+        name: "on"
+        type: boolean
+      - label: "Unlock Timeout (ms)"
+        name: "unlockTimeout"
+        type: number
+        primary: false
+    measurements:
+      - label: "Is unlocked?"
+        name: "unlocked"
+        type: boolean
+        primary: true
+`;
+
+            const [config] = parser.parseFile('/configs/esp32.yaml', yaml);
+
+            expect(config.commands.map(item => item.primary)).toEqual([true]);
+            expect(config.controls.map(item => item.primary)).toEqual([false, false]);
+            expect(config.measurements.map(item => item.primary)).toEqual([true]);
+        });
+
+        it.each([
+            ['a string', '"true"'],
+            ['a number', '1'],
+            ['an empty value', ''],
+        ])('should not mark an item as primary when the flag is %s', (_label, value) => {
+            const yaml = `
+led:
+  http:
+    controls:
+      - label: "On"
+        name: "on"
+        type: boolean
+        primary: ${value}
+`;
+
+            const [config] = parser.parseFile('/configs/shelly.yaml', yaml);
+
+            expect(config.controls[0].primary).toBe(false);
         });
 
         it('should mark the block as strict by default and honour an explicit "strict: false"', () => {

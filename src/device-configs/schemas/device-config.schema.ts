@@ -42,6 +42,7 @@ const DeviceConfigItemSchema = new Schema(
         path: { type: String, required: false },
         default: { type: Schema.Types.Mixed, required: false },
         required: { type: Boolean, required: false, default: false },
+        primary: { type: Boolean, required: false, default: false },
         constraints: { type: DeviceConfigItemConstraintsSchema, required: false, default: undefined },
         values: { type: [DeviceConfigItemValueSchema], required: false, default: undefined },
     },

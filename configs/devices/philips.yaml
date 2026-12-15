@@ -30,6 +30,7 @@ remote:
         name: "battery"
         type: number
         description: "The battery level 0-100"
+        primary: true
       - label: "Connection quality"
         name: "linkquality"
         type: number

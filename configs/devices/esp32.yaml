@@ -5,6 +5,7 @@ fans:
         name: "on"
         type: boolean
         description: "Switch on/off state"
+        primary: true
         default: true
       - label: "Speed levels"
         name: "speedLevels"
@@ -30,6 +31,7 @@ lock:
         name: "unlock"
         type: boolean
         description: "Unlock the door for the specified amount of time defined in the 'Unlock Timeout' control. After the timeout, the door locks back."
+        primary: true
     controls:
       - label: "On"
         name: "on"

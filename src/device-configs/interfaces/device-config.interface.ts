@@ -49,6 +49,7 @@ export interface DeviceConfigItem {
     path?: string;
     default?: unknown;
     required?: boolean;
+    primary?: boolean;
     constraints?: DeviceConfigItemConstraints;
     values?: Array<DeviceConfigItemValue>;
 }

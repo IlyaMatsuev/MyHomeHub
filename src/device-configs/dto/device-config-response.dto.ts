@@ -33,6 +33,12 @@ export class DeviceConfigItemDto implements DeviceConfigItem {
     @ApiPropertyOptional({ description: 'Device-side field name the internal name maps to' })
     path?: string;
 
+    @ApiPropertyOptional({
+        description: 'Whether the command/control/measurement is one of the main ones the clients show on the device preview',
+        default: false,
+    })
+    primary?: boolean;
+
     @ApiPropertyOptional({ description: 'Possible values with their device-side mappings', type: [DeviceConfigItemValueDto] })
     values?: Array<DeviceConfigItemValueDto>;
 }
