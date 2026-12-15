@@ -267,6 +267,8 @@ led:
               default: 50
               # Optional, if true - the item must be present (and non-null) in every payload for its section. Default: false
               required: false
+              # Optional, display-only: if true - the clients present the item on the device preview. Default: false
+              primary: true
               constraints:
                   # Constraints for number type: min/max/integer
                   min: 0
@@ -283,6 +285,8 @@ led:
 ```
 
 `enum` items are validated against the `name` of their declared `values`. `object` items are only checked for being an object - their nested structure is delegated to the brand DTO (e.g. `speedLevels` of `Esp32FansControlsDto`), which is why complex controls can still be declared in YAML.
+
+`primary` is the exception among these fields: it carries no rule, it tells the clients (iOS, Web) which commands/controls/measurements are the main ones to present on the device preview - e.g. the `unlock` command of the ESP32 lock, while its rarely used `on` control stays on the device page only. The parser normalizes it to a boolean, so every item of the `config` field in the device responses carries it, and nothing in the hub acts on it: validation, mapping and payload seeding ignore it.
 
 The rules live in `device-configs/device-config-item.validators.ts` as pure functions, so the parser can reuse them to reject a `default` that violates its own item's constraints at load time.
 
