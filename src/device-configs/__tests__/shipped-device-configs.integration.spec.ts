@@ -111,17 +111,21 @@ describe('Shipped device configs', () => {
         });
     });
 
-    describe('esp32.yaml lock', () => {
-        let config: ParsedDeviceConfig;
-
-        beforeEach(() => {
-            config = parseConfigs('esp32.yaml').find(parsedConfig => parsedConfig.type === DeviceType.Lock);
-        });
-
-        it('should present the unlock command on the lock preview', () => {
+    describe('primary items', () => {
+        it.each([
+            ['esp32.yaml', DeviceType.Fans, ['on']],
+            ['esp32.yaml', DeviceType.Lock, ['unlock']],
+            ['google.yaml', DeviceType.Speaker, ['text']],
+            ['philips.yaml', DeviceType.Remote, ['battery']],
+            ['shelly.yaml', DeviceType.Plug, ['on']],
+            ['shelly.yaml', DeviceType.LED, ['on']],
+            ['shelly.yaml', DeviceType.Switch, ['on']],
+            ['tuya.yaml', DeviceType.LED, ['on']],
+        ])('should present the main items of the %s %s on the device preview', (fileName, type, expectedNames) => {
+            const config = parseConfigs(fileName).find(parsedConfig => parsedConfig.type === type);
             const primaryItems = DEVICE_CONFIG_SECTIONS.flatMap(section => config[section]).filter(item => item.primary);
 
-            expect(primaryItems.map(item => item.name)).toEqual(['unlock']);
+            expect(primaryItems.map(item => item.name)).toEqual(expectedNames);
         });
     });
 

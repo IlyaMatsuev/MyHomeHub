@@ -5,5 +5,6 @@ speaker:
         name: "text"
         type: string
         description: "The text to be repeated by the Google assistant text-to-speech"
+        primary: true
         constraints:
           minLength: 1
