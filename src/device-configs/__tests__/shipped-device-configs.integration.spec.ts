@@ -111,6 +111,20 @@ describe('Shipped device configs', () => {
         });
     });
 
+    describe('esp32.yaml lock', () => {
+        let config: ParsedDeviceConfig;
+
+        beforeEach(() => {
+            config = parseConfigs('esp32.yaml').find(parsedConfig => parsedConfig.type === DeviceType.Lock);
+        });
+
+        it('should present the unlock command on the lock preview', () => {
+            const primaryItems = DEVICE_CONFIG_SECTIONS.flatMap(section => config[section]).filter(item => item.primary);
+
+            expect(primaryItems.map(item => item.name)).toEqual(['unlock']);
+        });
+    });
+
     describe('every shipped config item', () => {
         it('should declare a default value that satisfies its own rules', () => {
             const invalidDefaults = allShippedItems()

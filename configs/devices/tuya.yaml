@@ -6,6 +6,7 @@ led:
         type: boolean
         path: "20"
         description: "Switch on/off state"
+        primary: true
       - label: "Brightness"
         name: "brightness"
         type: number

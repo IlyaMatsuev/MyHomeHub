@@ -5,6 +5,7 @@ plug:
         name: "on"
         type: boolean
         description: "Switch on/off state"
+        primary: true
     measurements:
       - label: "Voltage"
         name: "voltage"
@@ -27,6 +28,7 @@ led:
         name: "on"
         type: boolean
         description: "Switch on/off state"
+        primary: true
       - label: "Mode"
         name: "mode"
         type: enum
@@ -79,6 +81,7 @@ switch:
         name: "on"
         type: boolean
         description: "Switch on/off state"
+        primary: true
     measurements:
       - label: "Voltage"
         name: "voltage"
