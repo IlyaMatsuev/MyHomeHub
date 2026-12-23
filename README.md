@@ -77,7 +77,7 @@ Google has verified the email ownership.
 
 - [General project documentation](docs)
 - [Postman API collection](api)
-- Swagger API documentation available at `/api` endpoint when the server is running (not with `NODE_ENV=prod`)
+- Swagger API documentation available at `/api` endpoint when the server is running in development mode
 
 ## ❓ Questions
 

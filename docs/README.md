@@ -4,7 +4,7 @@
 
 ### Swagger
 
-Interactive API documentation is available via Swagger UI when the server is running (not with `NODE_ENV=prod`):
+Interactive API documentation is available via Swagger UI when the server is running in development mode (`npm run start:dev`):
 
 - **Endpoint**: `/api`
 - **URL**: `http://localhost:3020/api` (default local server)
@@ -34,7 +34,7 @@ The application uses env file `.env`, which can be created from the [`.env.examp
 cp .env.example .env
 ```
 
-Configuration is loaded based on the `NODE_ENV` variable.
+In Docker the hub always runs with `NODE_ENV=prod`, which requires authentication. There, `NODE_ENV` from `.env` only sets the name of MongoDB's folder in `data`.
 
 ### Required Services
 
@@ -48,7 +48,7 @@ See the [MQTT configuration guide](../configs/mqtt/README.md) for MQTT broker se
 | Category     | Variable                       | Description                                                                                                                    |
 | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Server**   | `PORT`                         | HTTP server port                                                                                                               |
-| **Server**   | `NODE_ENV`                     | Environment (`local`, `prod`)                                                                                                  |
+| **Server**   | `NODE_ENV`                     | Environment (`local`, `prod`), always `prod` for the hub in Docker                                                             |
 | **Server**   | `TZ_LATITUDE`, `TZ_LONGITUDE`  | Location for sunrise/sunset calculations                                                                                       |
 | **Server**   | `TRUST_PROXY`                  | Reverse proxy support used to resolve the real client IP (`false`, `true`, a hops count, or a list of trusted proxies/subnets) |
 | **Auth**     | `JWT_SECRET`                   | Secret key for JWT signing                                                                                                     |

@@ -8,6 +8,8 @@ services:
     ports:
       - "${PORT}:${PORT}"
     environment:
+      # Overrides the value from .env, so that the authentication is always on in Docker
+      - NODE_ENV=prod
       - TZ
     volumes:
       - ./.env:/usr/src/app/.env
