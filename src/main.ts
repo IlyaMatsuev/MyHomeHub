@@ -12,6 +12,7 @@ import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
 import { AppModule } from './app.module';
 import { CustomValidationException } from 'common/exceptions';
 import { DEFAULT_PORT, DEFAULT_SERVER_LABEL } from 'common/common.constants';
+import { parseTrustProxy } from 'common/common.utils';
 
 bootstrap();
 
@@ -66,7 +67,7 @@ async function bootstrap() {
  * Source: https://expressjs.com/en/guide/behind-proxies.html
  */
 function setupTrustProxy(app: NestExpressApplication, config: ConfigService): void {
-    app.set('trust proxy', config.get<string>('TRUST_PROXY')?.trim());
+    app.set('trust proxy', parseTrustProxy(config.get<string>('TRUST_PROXY')));
 }
 
 function isProd(config: ConfigService): boolean {
