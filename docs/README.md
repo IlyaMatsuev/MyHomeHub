@@ -4,10 +4,10 @@
 
 ### Swagger
 
-Interactive API documentation is available via Swagger UI when the server is running:
+Interactive API documentation is available via Swagger UI when the server is running (not with `NODE_ENV=prod`):
 
 - **Endpoint**: `/api`
-- **URL**: `http://localhost:3000/api` (default local server)
+- **URL**: `http://localhost:3020/api` (default local server)
 
 The Swagger documentation includes all REST endpoints for:
 

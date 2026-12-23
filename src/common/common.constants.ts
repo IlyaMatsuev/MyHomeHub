@@ -1,5 +1,5 @@
 export const DEFAULT_SERVER_LABEL = 'My Home Hub';
-export const DEFAULT_PORT = 3000;
+export const DEFAULT_PORT = 3020;
 
 export const MIN_PAGE_SIZE = 1;
 export const MAX_PAGE_SIZE = 50;

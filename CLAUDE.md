@@ -51,6 +51,9 @@ npm run mongo:start
 # Start MQTT broker locally
 npm run mqtt:start
 
+# Pull the images and start everything (what MyHomeInfra runs through myhome.yaml)
+npm run app:start
+
 # Build Docker image
 npm run build:image
 ```
@@ -216,7 +219,7 @@ zigbee/*        → src/zigbee/*
 
 ## Environment Configuration
 
-Environment file: `.env`
+Environment file: `.env`, created from `.env.example`. The `GENERATE` values are replaced once with random ones by `scripts/generate_secrets.js`, which runs before MongoDB and the hub start.
 
 Key variables:
 

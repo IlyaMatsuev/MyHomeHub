@@ -1,0 +1,65 @@
+# The manifest for installing My Home Hub with MyHomeInfra (https://github.com/IlyaMatsuev/MyHomeInfra)
+
+title: MyHome Hub
+
+# Stop the old hub before migrating, so that MongoDB's files are complete
+state:
+  - .env
+  - data
+  - configs/mqtt/pwfile
+  - configs/zigbee2mqtt/configuration.yaml
+
+scripts:
+  install: npm ci --omit=dev --ignore-scripts && npm run app:start
+  uninstall: docker compose stop
+
+settings:
+  vars:
+    - label: Server name
+      env: SERVER_LABEL
+    - label: Port
+      env: PORT
+      required: true
+    - label: Timezone
+      env: TZ
+    - label: Latitude (for sunrise and sunset)
+      env: TZ_LATITUDE
+    - label: Longitude (for sunrise and sunset)
+      env: TZ_LONGITUDE
+    - label: Log level
+      env: LOG_LEVEL
+      options:
+        - value: verbose
+        - value: debug
+        - value: log
+        - value: warn
+        - value: error
+        - value: fatal
+
+    - label: Admin TOTP secret
+      env: REGISTRATION_TOTP_SECRET
+      required: true
+      secret: true
+    - label: JWT secret (the same as in MyHomeMediaManager)
+      env: JWT_SECRET
+      required: true
+      secret: true
+    - label: Google client IDs
+      env: GOOGLE_CLIENT_ID
+      list: true
+    - label: CORS origins
+      env: CORS_ORIGINS
+      list: true
+    - label: Trusted proxies
+      env: TRUST_PROXY
+
+    - label: MQTT username
+      env: MQTT_USERNAME
+      required: true
+    - label: MQTT password
+      env: MQTT_PASSWORD
+      required: true
+      secret: true
+    - label: Zigbee coordinator address
+      env: Z2M_COORDINATOR_URL
+      required: true

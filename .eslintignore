@@ -20,7 +20,7 @@
 migrations/
 
 # Random scripts
-scripts/generate_z2m_secrets.js
+scripts/*.js
 
 # System Files
 .DS_Store

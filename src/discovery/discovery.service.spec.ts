@@ -108,7 +108,7 @@ describe('DiscoveryService', () => {
 
             const result = service.getServerInfo();
 
-            expect(result.port).toBe(3000);
+            expect(result.port).toBe(3020);
         });
 
         it('should use SERVER_EXTERNAL_ADDRESS when configured', () => {
