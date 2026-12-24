@@ -34,7 +34,7 @@ The application uses env file `.env`, which can be created from the [`.env.examp
 cp .env.example .env
 ```
 
-`NODE_ENV` sets the environment: `local` for development, `prod` in Docker.
+`NODE_ENV` controls the authentication: with `prod` a login is always required, with `local` only when `ENABLE_LOCAL_AUTH=true`.
 
 ### Required Services
 
@@ -49,6 +49,7 @@ See the [MQTT configuration guide](../configs/mqtt/README.md) for MQTT broker se
 | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Server**   | `PORT`                         | HTTP server port                                                                                                               |
 | **Server**   | `NODE_ENV`                     | Environment (`local`, `prod`)                                                                                                  |
+| **Server**   | `DOCKER_NODE_ENV`              | `NODE_ENV` of the hub in Docker, `prod` by default                                                                             |
 | **Server**   | `TZ_LATITUDE`, `TZ_LONGITUDE`  | Location for sunrise/sunset calculations                                                                                       |
 | **Server**   | `TRUST_PROXY`                  | Reverse proxy support used to resolve the real client IP (`false`, `true`, a hops count, or a list of trusted proxies/subnets) |
 | **Auth**     | `JWT_SECRET`                   | Secret key for JWT signing                                                                                                     |

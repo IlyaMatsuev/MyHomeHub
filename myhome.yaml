@@ -15,7 +15,7 @@ scripts:
   custom:
     - description: Start the image watcher
       run: npm run watcher:restart
-    - description: Update the images once
+    - description: Start the image watcher (one-time)
       run: npm run watcher:start:once
 
 settings:

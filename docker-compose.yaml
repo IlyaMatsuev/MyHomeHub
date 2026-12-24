@@ -8,7 +8,7 @@ services:
     ports:
       - "${PORT}:${PORT}"
     environment:
-      - NODE_ENV=prod
+      - NODE_ENV=${DOCKER_NODE_ENV:-prod}
       - TZ=${TZ:-Europe/Amsterdam}
     volumes:
       - ./.env:/usr/src/app/.env
