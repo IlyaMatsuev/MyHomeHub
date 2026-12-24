@@ -8,7 +8,7 @@ In order to store the mosquitto credentials, the password file has to be created
 
 The broker can be started from the `hub` folder using command: `npm run mqtt:start`
 
-If the container is new, user credentials have to be configured. Create a new user with this script:
+`npm run app:start` also creates the users of the hub and Zigbee2MQTT from `.env`, and updates their passwords. Create any other user with this script:
 
 ```shell
 npm run mqtt:user:new -- myusername mypassword

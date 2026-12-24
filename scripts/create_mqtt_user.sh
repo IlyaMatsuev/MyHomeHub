@@ -30,7 +30,7 @@ fi
 echo "Creating a new MQTT user..."
 docker exec "${CONTAINER_NAME}" mosquitto_passwd -b "${PWFILE_PATH}" "${USERNAME}" "${PASSWORD}" > /dev/null
 
-echo "Restarting the MQTT broker..."
-docker restart "${CONTAINER_NAME}" > /dev/null
+echo "Reloading the MQTT users..."
+docker exec "${CONTAINER_NAME}" kill -HUP 1
 
 echo "MQTT user '${USERNAME}' created/updated in ${CONTAINER_NAME}: ${HOST_PWFILE_PATH}"

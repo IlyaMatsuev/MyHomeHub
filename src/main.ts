@@ -66,7 +66,18 @@ async function bootstrap() {
  * Source: https://expressjs.com/en/guide/behind-proxies.html
  */
 function setupTrustProxy(app: NestExpressApplication, config: ConfigService): void {
-    app.set('trust proxy', config.get<string>('TRUST_PROXY')?.trim());
+    app.set('trust proxy', parseTrustProxy(config.get<string>('TRUST_PROXY')));
+}
+
+function parseTrustProxy(value?: string): boolean | number | string {
+    const trustProxy = value?.trim();
+    if (!trustProxy || trustProxy === 'false') {
+        return false;
+    }
+    if (trustProxy === 'true') {
+        return true;
+    }
+    return /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy;
 }
 
 function isProd(config: ConfigService): boolean {

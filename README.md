@@ -22,6 +22,10 @@ A home-running server that controls, stores, and provides information about IoT 
 - npm >= 10.0.0
 - Docker and Docker Compose
 
+## 📦 Installation
+
+[MyHomeInfra](https://github.com/IlyaMatsuev/MyHomeInfra) can install the hub on a homelab machine, using [myhome.yaml](myhome.yaml). It provides a convenient CLI menu for managing the project.
+
 ## 🚀 Build & Run
 
 1. Install Dependencies: `npm install`
@@ -63,7 +67,7 @@ its email already has an **approved registration request**. An existing user wit
 Google has verified the email ownership.
 
 > **Note on browser clients:** Google rejects raw IP addresses as authorized JavaScript origins, and requires `https` for
-> everything except `http://localhost`. A hub reachable only as `http://192.168.x.x:3000` therefore cannot serve a web client
+> everything except `http://localhost`. A hub reachable only as `http://192.168.x.x:3020` therefore cannot serve a web client
 > that signs in with Google - use a real domain with a certificate (a LAN address behind split-horizon DNS works), or
 > `http://localhost` during development. Remember to add the web app's origin to `CORS_ORIGINS` as well.
 
@@ -71,7 +75,7 @@ Google has verified the email ownership.
 
 - [General project documentation](docs)
 - [Postman API collection](api)
-- Swagger API documentation available at `/api` endpoint when the server is running
+- Swagger API documentation available at `/api` endpoint when the server is running in development mode
 
 ## ❓ Questions
 

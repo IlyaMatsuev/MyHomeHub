@@ -4,10 +4,10 @@
 
 ### Swagger
 
-Interactive API documentation is available via Swagger UI when the server is running:
+Interactive API documentation is available via Swagger UI when the server is running in development mode (`npm run start:dev`):
 
 - **Endpoint**: `/api`
-- **URL**: `http://localhost:3000/api` (default local server)
+- **URL**: `http://localhost:3020/api` (default local server)
 
 The Swagger documentation includes all REST endpoints for:
 
@@ -34,7 +34,7 @@ The application uses env file `.env`, which can be created from the [`.env.examp
 cp .env.example .env
 ```
 
-Configuration is loaded based on the `NODE_ENV` variable.
+`NODE_ENV` controls the authentication: with `prod` a login is always required, with `local` only when `ENABLE_LOCAL_AUTH=true`.
 
 ### Required Services
 
@@ -49,6 +49,7 @@ See the [MQTT configuration guide](../configs/mqtt/README.md) for MQTT broker se
 | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Server**   | `PORT`                         | HTTP server port                                                                                                               |
 | **Server**   | `NODE_ENV`                     | Environment (`local`, `prod`)                                                                                                  |
+| **Server**   | `DOCKER_NODE_ENV`              | `NODE_ENV` of the hub in Docker, `prod` by default                                                                             |
 | **Server**   | `TZ_LATITUDE`, `TZ_LONGITUDE`  | Location for sunrise/sunset calculations                                                                                       |
 | **Server**   | `TRUST_PROXY`                  | Reverse proxy support used to resolve the real client IP (`false`, `true`, a hops count, or a list of trusted proxies/subnets) |
 | **Auth**     | `JWT_SECRET`                   | Secret key for JWT signing                                                                                                     |
