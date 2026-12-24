@@ -13,6 +13,18 @@ scripts:
   install: npm ci --omit=dev --ignore-scripts && npm run app:start
   uninstall: docker compose stop
 
+dependencies:
+  - name: watcher
+    title: Image watcher
+    scripts:
+      install: npm run watcher:restart
+      uninstall: docker compose rm --stop --force my-home-image-watcher
+  - name: watcher-once
+    title: Image watcher (run once)
+    scripts:
+      install: npm run watcher:start:once
+      uninstall: docker compose rm --stop --force my-home-image-watcher-once
+
 settings:
   vars:
     - label: Server name

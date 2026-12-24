@@ -323,6 +323,8 @@ Existing devices are kept in sync by `DevicesService.reconcileDevicePayloads`: i
 - No console.log (only console.warn/error)
 - Camelcase enforced
 - Curly braces required
+- A small helper used in one place stays in that file. No separate utils file and spec for it, since they only add files to maintain
+- Keep config comments and docs to a short description of the thing itself. Explanations of side effects and edge cases belong in the PR, because they clutter the files and get outdated
 
 ## Capturing Corrections
 

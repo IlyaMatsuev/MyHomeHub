@@ -26,8 +26,6 @@ A home-running server that controls, stores, and provides information about IoT 
 
 [MyHomeInfra](https://github.com/IlyaMatsuev/MyHomeInfra) can install the hub on a homelab machine, using [myhome.yaml](myhome.yaml). It provides a convenient CLI menu for managing the project.
 
-> MyHomeMediaManager uses the hub's Redis, so the hub has to come before it in MyHomeInfra's `projects.repos`.
-
 ## 🚀 Build & Run
 
 1. Install Dependencies: `npm install`

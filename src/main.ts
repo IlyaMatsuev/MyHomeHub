@@ -12,7 +12,6 @@ import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
 import { AppModule } from './app.module';
 import { CustomValidationException } from 'common/exceptions';
 import { DEFAULT_PORT, DEFAULT_SERVER_LABEL } from 'common/common.constants';
-import { parseTrustProxy } from 'common/common.utils';
 
 bootstrap();
 
@@ -68,6 +67,17 @@ async function bootstrap() {
  */
 function setupTrustProxy(app: NestExpressApplication, config: ConfigService): void {
     app.set('trust proxy', parseTrustProxy(config.get<string>('TRUST_PROXY')));
+}
+
+function parseTrustProxy(value?: string): boolean | number | string {
+    const trustProxy = value?.trim();
+    if (!trustProxy || trustProxy === 'false') {
+        return false;
+    }
+    if (trustProxy === 'true') {
+        return true;
+    }
+    return /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy;
 }
 
 function isProd(config: ConfigService): boolean {

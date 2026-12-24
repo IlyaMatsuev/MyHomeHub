@@ -34,7 +34,7 @@ The application uses env file `.env`, which can be created from the [`.env.examp
 cp .env.example .env
 ```
 
-In Docker the hub always runs with `NODE_ENV=prod`, which requires authentication. There, `NODE_ENV` from `.env` only sets the name of MongoDB's folder in `data`.
+`NODE_ENV` sets the environment: `local` for development, `prod` in Docker.
 
 ### Required Services
 
@@ -48,7 +48,7 @@ See the [MQTT configuration guide](../configs/mqtt/README.md) for MQTT broker se
 | Category     | Variable                       | Description                                                                                                                    |
 | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Server**   | `PORT`                         | HTTP server port                                                                                                               |
-| **Server**   | `NODE_ENV`                     | Environment (`local`, `prod`), always `prod` for the hub in Docker                                                             |
+| **Server**   | `NODE_ENV`                     | Environment (`local`, `prod`)                                                                                                  |
 | **Server**   | `TZ_LATITUDE`, `TZ_LONGITUDE`  | Location for sunrise/sunset calculations                                                                                       |
 | **Server**   | `TRUST_PROXY`                  | Reverse proxy support used to resolve the real client IP (`false`, `true`, a hops count, or a list of trusted proxies/subnets) |
 | **Auth**     | `JWT_SECRET`                   | Secret key for JWT signing                                                                                                     |
