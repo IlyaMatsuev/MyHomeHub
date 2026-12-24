@@ -42,6 +42,6 @@ else
     docker compose up -d zigbee2mqtt --force-recreate
 fi
 
-# The hub doesn't notice a changed .env otherwise
+# These two don't notice a changed .env and ~/.docker/config.json otherwise
 npm run restart
-npm run watcher:start
+npm run watcher:restart
